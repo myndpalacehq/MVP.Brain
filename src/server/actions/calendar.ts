@@ -11,6 +11,7 @@ import { isAllowedFeedUrl, normalizeFeedUrl, parseIcsEvents } from "@/lib/ics";
 // re-validation - see src/lib/feed-guard.ts.
 import { safeFetchFeed } from "@/lib/feed-guard";
 import { templateContent } from "@/lib/templates";
+import { refreshWorkspaceCalendarFeeds } from "@/server/calendar-refresh";
 
 export type CalendarResult<T = unknown> = ({ ok: true } & T) | { error: string };
 
@@ -106,45 +107,7 @@ export async function refreshCalendarFeedsAction(
   if (!access || !canEditContent(access.role)) {
     return { error: "You do not have permission to refresh calendars." };
   }
-  const feeds = await prisma.calendarFeed.findMany({
-    where: { workspaceId },
-    select: { id: true, icsUrl: true },
-  });
-
-  let refreshed = 0;
-  for (const feed of feeds) {
-    const response = await safeFetchFeed(feed.icsUrl, {
-      headers: { accept: "text/calendar, text/plain;q=0.9, */*;q=0.5" },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!response?.ok) continue;
-    const events = parseIcsEvents(await response.text()).slice(0, 500);
-    for (const event of events) {
-      await prisma.calendarEvent.upsert({
-        where: { workspaceId_uid: { workspaceId, uid: event.uid } },
-        create: {
-          workspaceId,
-          feedId: feed.id,
-          uid: event.uid,
-          title: event.title,
-          start: event.start,
-          end: event.end,
-          allDay: event.allDay,
-          location: event.location,
-          url: event.url,
-        },
-        update: {
-          title: event.title,
-          start: event.start,
-          end: event.end,
-          allDay: event.allDay,
-          location: event.location,
-          url: event.url,
-        },
-      });
-      refreshed += 1;
-    }
-  }
+  const { refreshed } = await refreshWorkspaceCalendarFeeds(workspaceId);
 
   revalidatePath("/w", "layout");
   return { ok: true, refreshed };
