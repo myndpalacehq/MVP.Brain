@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import {
   Bell,
   BookOpen,
+  CalendarDays,
   CalendarRange,
   CircleDot,
   ExternalLink,
@@ -169,6 +170,11 @@ export function quickLinksFor({
             href: `/w/${workspace.slug}/cycles`,
             label: t(locale, "cycles"),
             icon: CalendarRange,
+          },
+          {
+            href: `/w/${workspace.slug}/meetings`,
+            label: t(locale, "meetings"),
+            icon: CalendarDays,
           },
         ]
       : []),

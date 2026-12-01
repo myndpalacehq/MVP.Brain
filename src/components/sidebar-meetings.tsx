@@ -126,9 +126,11 @@ export function SidebarMeetings({
             type="button"
             aria-label={t(locale, "connectACalendar")}
             onClick={() => setShowForm((value) => !value)}
-            className="flex h-6 w-6 items-center justify-center rounded-control text-muted hover:bg-surface-2"
+            aria-expanded={showForm}
+            className="flex items-center gap-1 rounded-control px-1.5 py-0.5 text-2xs font-medium text-accent hover:bg-surface-2"
           >
             <Link2 className="h-3.5 w-3.5" />
+            {t(locale, "addCalendar")}
           </button>
         ) : null}
       </div>
