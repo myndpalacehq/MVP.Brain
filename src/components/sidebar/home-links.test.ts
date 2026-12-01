@@ -117,6 +117,7 @@ describe("quickLinksFor", () => {
       "/w/acme/projects",
       "/w/acme/tickets",
       "/w/acme/cycles",
+      "/w/acme/meetings",
       "/w/acme/library",
       "/w/acme/inbox",
     ]);
